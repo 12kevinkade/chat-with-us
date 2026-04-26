@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TradeLink FX — Book a Trading Session</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   RESET & ROOT VARIABLES
+   ============================================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dark: #8B6914;
+
+  --london: #FF9F4A;
+  --ny: #4A9EFF;
+  --tokyo: #E85D5D;
+
+  --green: #1DCA8A;
+  --red: #E85D5D;
+  --blue: #4A9EFF;
+
+  /* Glass system */
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-hover: rgba(255, 255, 255, 0.11);
+  --glass-strong: rgba(255, 255, 255, 0.10);
+
+  /* Text */
+  --text: #F0EDE6;
+  --text2: rgba(240, 237, 230, 0.60);
+  --text3: rgba(240, 237, 230, 0.35);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+body {
+  background: #060912;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND ORBS
+   ============================================================ */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%);
+  top: -100px;
+  left: -150px;
+  animation: drift1 18s ease-in-out infinite;
+}
+
+.orb2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(74,158,255,0.14) 0%, transparent 70%);
+  top: 30%;
+  right: -100px;
+  animation: drift2 22s ease-in-out infinite;
+}
+
+.orb3 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(29,202,138,0.10) 0%, transparent 70%);
+  bottom: 10%;
+  left: 20%;
+  animation: drift3 16s ease-in-out infinite;
+}
+
+@keyframes drift1 {
+  0%, 100% { transform: translate(0, 0); }
+  50%       { transform: translate(60px, 40px); }
+}
+@keyframes drift2 {
+  0%, 100% { transform: translate(0, 0); }
+  50%       { transform: translate(-50px, 60px); }
+}
+@keyframes drift3 {
+  0%, 100% { transform: translate(0, 0); }
+  50%       { transform: translate(40px, -50px); }
+}
+
+/* ============================================================
+   GRID OVERLAY
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* All content sits above background */
+nav, main, .ticker, .contact-bar, footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 2.5rem;
+  background: rgba(6, 9, 18, 0.50);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.logo span {
+  color: var(--text2);
+  font-weight: 400;
+  font-size: 0.78rem;
+  display: block;
+  letter-spacing: 0.18em;
+  font-family: 'DM Sans', sans-serif;
+  text-transform: uppercase;
+}
+
+.nav-cta {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #060912;
+  font-weight: 700;
+  font-size: 0.80rem;
+  padding: 0.55rem 1.3rem;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.30);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.nav-cta:hover {
+  box-shadow: 0 0 35px rgba(201, 168, 76, 0.45);
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   LIVE PRICE TICKER
+   ============================================================ */
+.ticker {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 0.5rem 0;
+  overflow: hidden;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 1;
+}
+
+.ticker-inner {
+  display: inline-flex;
+  gap: 2.5rem;
+  animation: ticker 30s linear infinite;
+}
+
+.ticker-item {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.tick-up  { color: var(--green); }
+.tick-dn  { color: var(--red); }
+.tick-lbl { color: var(--text2); margin-right: 0.4rem; }
+
+@keyframes ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   GLASS UTILITY CLASSES
+   ============================================================ */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 16px;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  padding: 5rem 2.5rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-tag {
+  display: inline-block;
+  font-size: 0.70rem;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(201, 168, 76, 0.10);
+  border: 1px solid rgba(201, 168, 76, 0.30);
+  padding: 0.35rem 0.9rem;
+  border-radius: 20px;
+  margin-bottom: 1.2rem;
+  backdrop-filter: blur(8px);
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.2rem;
+}
+
+.hero h1 em {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.hero p {
+  color: var(--text2);
+  font-size: 0.95rem;
+  line-height: 1.75;
+  max-width: 460px;
+}
+
+/* Hero stat bar */
+.hero-stats {
+  display: flex;
+  gap: 0;
+  margin-top: 2rem;
+}
+
+.stat {
+  padding: 1rem 1.5rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  flex: 1;
+  text-align: center;
+}
+
+.stat:first-child { border-radius: 10px 0 0 10px; }
+.stat:last-child  { border-radius: 0 10px 10px 0; }
+.stat:not(:first-child) { border-left: none; }
+
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.stat-l {
+  font-size: 0.68rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   SESSION CARDS (hero right column)
+   ============================================================ */
+.sessions-wrap {
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.session-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 12px;
+  padding: 1.1rem 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.session-card:hover,
+.session-card.active {
+  background: var(--glass-hover);
+  border-color: rgba(201, 168, 76, 0.35);
+  box-shadow: 0 0 30px rgba(201, 168, 76, 0.08);
+}
+
+/* Glowing live dot */
+.session-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.dot-london { background: var(--london); box-shadow: 0 0 8px var(--london); }
+.dot-ny     { background: var(--ny);     box-shadow: 0 0 8px var(--ny); }
+.dot-tokyo  { background: var(--tokyo);  box-shadow: 0 0 8px var(--tokyo); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(1.4); }
+}
+
+.session-info { flex: 1; }
+
+.session-name {
+  font-weight: 600;
+  font-size: 0.90rem;
+  margin-bottom: 0.2rem;
+}
+
+.session-time {
+  font-size: 0.75rem;
+  color: var(--text2);
+}
+
+.session-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.25rem 0.70rem;
+  border-radius: 20px;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(8px);
+}
+
+.badge-live   { background: rgba(29,202,138,0.15); color: var(--green); border: 1px solid rgba(29,202,138,0.25); }
+.badge-soon   { background: rgba(74,158,255,0.15); color: var(--blue);  border: 1px solid rgba(74,158,255,0.25); }
+.badge-closed { background: rgba(255,255,255,0.06); color: var(--text3); border: 1px solid var(--glass-border); }
+
+/* ============================================================
+   SECTION WRAPPER & HEADINGS
+   ============================================================ */
+section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.section-head {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.section-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.section-head p {
+  color: var(--text2);
+  font-size: 0.88rem;
+}
+
+.gold-line {
+  width: 48px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0.8rem auto;
+}
+
+/* ============================================================
+   WHY CARDS
+   ============================================================ */
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.why-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 14px;
+  padding: 1.5rem;
+  transition: all 0.25s;
+}
+
+.why-card:hover {
+  background: var(--glass-hover);
+  border-color: rgba(201, 168, 76, 0.25);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.30);
+}
+
+.why-icon {
+  font-size: 1.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.why-card h3 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.why-card p {
+  font-size: 0.80rem;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+/* ============================================================
+   BOOKING FORM
+   ============================================================ */
+.form-wrap {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-radius: 20px;
+  padding: 2.2rem 2.5rem;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 0.72rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.70rem 0.95rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  width: 100%;
+  backdrop-filter: blur(8px);
+}
+
+input::placeholder { color: var(--text3); }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: rgba(201, 168, 76, 0.50);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
+}
+
+select option { background: #0f1220; color: var(--text); }
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+/* Form action buttons */
+.form-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #060912;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.85rem 1.8rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 0 25px rgba(201, 168, 76, 0.25);
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 40px rgba(201, 168, 76, 0.40);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* WhatsApp button */
+.btn-wa {
+  background: rgba(37, 162, 97, 0.20);
+  border: 1px solid rgba(37, 162, 97, 0.40);
+  color: #25A261;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s;
+}
+
+.btn-wa:hover {
+  background: rgba(37, 162, 97, 0.30);
+  box-shadow: 0 0 20px rgba(37, 162, 97, 0.20);
+}
+
+.wa-icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Feedback messages */
+.success-msg {
+  display: none;
+  background: rgba(29, 202, 138, 0.08);
+  border: 1px solid rgba(29, 202, 138, 0.25);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  padding: 1.1rem 1.4rem;
+  color: var(--green);
+  font-size: 0.87rem;
+  margin-top: 1rem;
+  line-height: 1.65;
+}
+
+.err-msg {
+  display: none;
+  background: rgba(232, 93, 93, 0.08);
+  border: 1px solid rgba(232, 93, 93, 0.25);
+  border-radius: 10px;
+  padding: 1rem 1.3rem;
+  color: #e85d5d;
+  font-size: 0.85rem;
+  margin-top: 0.8rem;
+}
+
+/* ============================================================
+   CONTACT BAR
+   ============================================================ */
+.contact-bar {
+  background: rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 2rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.contact-bar-text h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  margin-bottom: 0.3rem;
+}
+
+.contact-bar-text p {
+  color: var(--text2);
+  font-size: 0.80rem;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  text-align: center;
+  padding: 1.4rem;
+  font-size: 0.73rem;
+  color: var(--text3);
+  background: rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   SCROLL REVEAL ANIMATION
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   RESPONSIVE — TABLET / MOBILE
+   ============================================================ */
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 3rem 1.5rem 2.5rem;
+    gap: 2rem;
+  }
+
+  .hero h1 { font-size: 2.2rem; }
+
+  .why-grid { grid-template-columns: 1fr; }
+
+  .form-grid { grid-template-columns: 1fr; }
+
+  .form-group.full { grid-column: 1; }
+
+  nav { padding: 1rem 1.5rem; }
+
+  section { padding: 2.5rem 1.5rem; }
+
+  .contact-bar { padding: 1.5rem; flex-direction: column; align-items: flex-start; }
+
+  .hero-stats { flex-direction: column; gap: 0.5rem; }
+  .stat:first-child { border-radius: 10px 10px 0 0; }
+  .stat:last-child  { border-radius: 0 0 10px 10px; }
+  .stat:not(:first-child) { border-left: 1px solid var(--glass-border); border-top: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     BACKGROUND ORBS (decorative light blobs)
+     ============================================================ -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav>
+  <div class="logo">
+    TradeLink FX
+    <span>Professional Trading Sessions</span>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">
+    Book a Session
+  </button>
+</nav>
+
+<!-- ============================================================
+     LIVE PRICE TICKER
+     ============================================================ -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<div class="hero">
+  <!-- Left: headline + stats -->
+  <div>
+    <span class="hero-tag">✦ Live Markets · Expert Guidance</span>
+    <h1>Trade the World's <em>Major Sessions</em> With Us</h1>
+    <p>
+      Book a guided live-trading session during the London, New York, or Tokyo
+      market open. Sit alongside our analysts and trade with precision,
+      strategy, and real-time insight.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">3</div>
+        <div class="stat-l">Sessions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">24/5</div>
+        <div class="stat-l">Coverage</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">98%</div>
+        <div class="stat-l">Return Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: session selector cards -->
+  <div class="glass" style="padding: 0.6rem;">
+    <div class="sessions-wrap" id="sessionCards">
+
+      <div class="session-card active" data-session="London">
+        <div class="session-dot dot-london"></div>
+        <div class="session-info">
+          <div class="session-name" style="color: var(--london);">London Session</div>
+          <div class="session-time">08:00–17:00 GMT &nbsp;·&nbsp; EAT 11:00–20:00</div>
+        </div>
+        <span class="session-badge badge-live">LIVE</span>
+      </div>
+
+      <div class="session-card" data-session="New York">
+        <div class="session-dot dot-ny"></div>
+        <div class="session-info">
+          <div class="session-name" style="color: var(--ny);">New York Session</div>
+          <div class="session-time">13:00–22:00 GMT &nbsp;·&nbsp; EAT 16:00–01:00</div>
+        </div>
+        <span class="session-badge badge-soon">SOON</span>
+      </div>
+
+      <div class="session-card" data-session="Tokyo">
+        <div class="session-dot dot-tokyo"></div>
+        <div class="session-info">
+          <div class="session-name" style="color: var(--tokyo);">Tokyo Session</div>
+          <div class="session-time">00:00–09:00 GMT &nbsp;·&nbsp; EAT 03:00–12:00</div>
+        </div>
+        <span class="session-badge badge-closed">CLOSED</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     WHY TRADELINK FX
+     ============================================================ -->
+<section class="reveal">
+  <div class="section-head">
+    <h2>Why Trade With TradeLink FX?</h2>
+    <div class="gold-line"></div>
+    <p>Real traders. Real sessions. Real results.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">📈</div>
+      <h3>Live Market Analysis</h3>
+      <p>Our analysts walk you through every entry and exit in real time during peak market hours.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🎯</div>
+      <h3>Session-Specific Strategy</h3>
+      <p>London volatility, NY momentum, Tokyo range plays — each session has a mastered playbook.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔒</div>
+      <h3>Risk-First Approach</h3>
+      <p>Every session opens with a risk brief. We protect your capital before we chase the pips.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BOOKING FORM
+     ============================================================ -->
+<section id="booking" class="reveal">
+  <div class="section-head">
+    <h2>Book Your Session</h2>
+    <div class="gold-line"></div>
+    <p>Fill in the form — we confirm your slot within 24 hours via email and WhatsApp.</p>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="f-name" placeholder="e.g. John Kamau"/>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="f-email" placeholder="you@example.com"/>
+      </div>
+
+      <div class="form-group">
+        <label>WhatsApp Number</label>
+        <input type="tel" id="f-phone" placeholder="+256 7XX XXX XXX"/>
+      </div>
+
+      <div class="form-group">
+        <label>Preferred Session</label>
+        <select id="f-session">
+          <option value="">— Select a Session —</option>
+          <option value="London Session">London Session (08:00–17:00 GMT)</option>
+          <option value="New York Session">New York Session (13:00–22:00 GMT)</option>
+          <option value="Tokyo Session">Tokyo Session (00:00–09:00 GMT)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Preferred Date</label>
+        <input type="date" id="f-date"/>
+      </div>
+
+      <div class="form-group">
+        <label>Experience Level</label>
+        <select id="f-level">
+          <option value="">— Select Level —</option>
+          <option>Beginner (0–1 yr)</option>
+          <option>Intermediate (1–3 yrs)</option>
+          <option>Advanced (3+ yrs)</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Additional Notes</label>
+        <textarea id="f-notes" placeholder="Specific pairs, strategies or questions you'd like us to cover…"></textarea>
+      </div>
+
+    </div><!-- /.form-grid -->
+
+    <div class="form-actions">
+      <!-- Primary email booking button -->
+      <button class="btn-primary" id="submitBtn" onclick="submitBooking()">
+        Confirm Booking via Email
+      </button>
+
+      <!-- WhatsApp quick-chat button -->
+      <a class="btn-wa" href="#" onclick="sendToWhatsApp(); return false;">
+        <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94
+            1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059
+            -.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371
+            -.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01
+            -.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198
+            2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719
+            2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.858L0 24l6.335-1.524A11.95 11.95 0
+            0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.002-1.363l-.359-.214
+            -3.721.896.946-3.629-.234-.373A9.818 9.818 0 1112 21.818z"/>
+        </svg>
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <!-- Success message -->
+    <div class="success-msg" id="successMsg">
+      ✅ Booking sent! We'll confirm your
+      <strong id="confirm-session">session</strong> on
+      <strong id="confirm-date">your selected date</strong>
+      within 24 hours via email and WhatsApp.
+    </div>
+
+    <!-- Fallback / error message -->
+    <div class="err-msg" id="errMsg">
+      ⚠️ EmailJS not configured yet — your booking details have been opened in
+      your mail app instead. Please review and hit send!
+    </div>
+
+  </div><!-- /.form-wrap -->
+</section>
+
+<!-- ============================================================
+     CONTACT BAR
+     ============================================================ -->
+<div class="contact-bar">
+  <div class="contact-bar-text">
+    <h4>Prefer to talk first?</h4>
+    <p>Reach our trading desk on WhatsApp or email — we respond within minutes during market hours.</p>
+  </div>
+
+  <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center;">
+    <!-- WhatsApp direct link -->
+    <a class="btn-wa"
+       href="https://wa.me/256756246648?text=Hi%20TradeLink%20FX%2C%20I%27d%20like%20to%20know%20more%20about%20your%20trading%20sessions."
+       target="_blank">
+      <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94
+          1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059
+          -.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371
+          -.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01
+          -.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198
+          2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719
+          2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.858L0 24l6.335-1.524A11.95 11.95 0
+          0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.002-1.363l-.359-.214
+          -3.721.896.946-3.629-.234-.373A9.818 9.818 0 1112 21.818z"/>
+      </svg>
+      +256 756 246 648
+    </a>
+
+    <!-- Email direct link -->
+    <a class="btn-wa"
+       href="mailto:kivumbikevin7@gmail.com?subject=TradeLink FX Enquiry"
+       style="color: #4A9EFF; border-color: rgba(74,158,255,0.35); background: rgba(74,158,255,0.10);">
+      ✉ kivumbikevin7@gmail.com
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  © 2026 TradeLink FX &nbsp;·&nbsp; All rights reserved &nbsp;·&nbsp;
+  Trading involves risk. Capital is at risk.
+</footer>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ------------------------------------------------------------------
+   CONFIGURATION — update these values as needed
+   ------------------------------------------------------------------ */
+const WA_NUMBER = "256756246648";          // WhatsApp number (no +)
+const TO_EMAIL  = "kivumbikevin7@gmail.com"; // Destination email
+
+/*
+  EmailJS credentials — sign up free at https://www.emailjs.com
+  1. Create a Gmail service connected to kivumbikevin7@gmail.com
+  2. Create an email template using the variables listed below
+  3. Paste your Public Key, Service ID, and Template ID here
+*/
+const EMAILJS_PUBLIC_KEY  = "YOUR_EMAILJS_PUBLIC_KEY";  // e.g. "abc123XYZ"
+const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";           // e.g. "service_xxxxxx"
+const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";          // e.g. "template_xxxxxx"
+
+/*
+  EmailJS template variables to use in your template:
+    {{from_name}}   — client's full name
+    {{from_email}}  — client's email
+    {{phone}}       — client's WhatsApp number
+    {{session}}     — selected session
+    {{date}}        — preferred date
+    {{level}}       — experience level
+    {{notes}}       — additional notes
+    {{reply_to}}    — auto reply-to address
+*/
+
+
+/* ------------------------------------------------------------------
+   LIVE PRICE TICKER
+   ------------------------------------------------------------------ */
+const PAIRS = [
+  { lbl:"EUR/USD",  p:"1.0842",   d:"+0.0012", up:true  },
+  { lbl:"GBP/USD",  p:"1.2734",   d:"+0.0031", up:true  },
+  { lbl:"USD/JPY",  p:"154.82",   d:"-0.47",   up:false },
+  { lbl:"USD/CHF",  p:"0.8961",   d:"-0.0008", up:false },
+  { lbl:"AUD/USD",  p:"0.6512",   d:"+0.0019", up:true  },
+  { lbl:"NZD/USD",  p:"0.5973",   d:"+0.0007", up:true  },
+  { lbl:"USD/CAD",  p:"1.3748",   d:"-0.0015", up:false },
+  { lbl:"XAU/USD",  p:"2,328.40", d:"+4.60",   up:true  },
+  { lbl:"US100",    p:"18,421",   d:"+84",     up:true  },
+  { lbl:"GBP/JPY",  p:"197.14",   d:"+0.38",   up:true  },
+];
+
+(function buildTicker() {
+  const wrap = document.getElementById('ticker');
+  let html = '';
+  // Duplicate for seamless loop
+  for (let i = 0; i < 2; i++) {
+    PAIRS.forEach(p => {
+      html += `<span class="ticker-item">
+        <span class="tick-lbl">${p.lbl}</span>
+        <span>${p.p} </span>
+        <span class="${p.up ? 'tick-up' : 'tick-dn'}">${p.d}</span>
+      </span>`;
+    });
+  }
+  wrap.innerHTML = html;
+})();
+
+
+/* ------------------------------------------------------------------
+   SESSION CARD CLICK — pre-fills the booking form select
+   ------------------------------------------------------------------ */
+document.querySelectorAll('.session-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.session-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+
+    const sessionName = card.dataset.session;
+    const sel = document.getElementById('f-session');
+    for (let opt of sel.options) {
+      if (opt.value.startsWith(sessionName)) { sel.value = opt.value; break; }
+    }
+
+    document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+
+/* ------------------------------------------------------------------
+   SET MINIMUM DATE TO TODAY
+   ------------------------------------------------------------------ */
+document.getElementById('f-date').min = new Date().toISOString().split('T')[0];
+
+
+/* ------------------------------------------------------------------
+   FORM HELPERS
+   ------------------------------------------------------------------ */
+function getFormData() {
+  return {
+    name:    document.getElementById('f-name').value.trim(),
+    email:   document.getElementById('f-email').value.trim(),
+    phone:   document.getElementById('f-phone').value.trim(),
+    session: document.getElementById('f-session').value,
+    date:    document.getElementById('f-date').value,
+    level:   document.getElementById('f-level').value,
+    notes:   document.getElementById('f-notes').value.trim(),
+  };
+}
+
+function validate(d) {
+  if (!d.name)                    { alert('Please enter your full name.'); return false; }
+  if (!d.email || !d.email.includes('@')) { alert('Please enter a valid email address.'); return false; }
+  if (!d.session)                 { alert('Please select a trading session.'); return false; }
+  if (!d.date)                    { alert('Please select a preferred date.'); return false; }
+  return true;
+}
+
+function showSuccess(d) {
+  document.getElementById('confirm-session').textContent = d.session;
+  document.getElementById('confirm-date').textContent    = d.date;
+  const msg = document.getElementById('successMsg');
+  msg.style.display = 'block';
+  msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* mailto fallback — opens user's default mail app */
+function mailtoFallback(d) {
+  const body = [
+    'New Session Booking — TradeLink FX',
+    '',
+    `Name:    ${d.name}`,
+    `Email:   ${d.email}`,
+    `WhatsApp: ${d.phone}`,
+    `Session: ${d.session}`,
+    `Date:    ${d.date}`,
+    `Level:   ${d.level || 'Not specified'}`,
+    `Notes:   ${d.notes || 'None'}`,
+  ].join('\n');
+
+  window.open(
+    `mailto:${TO_EMAIL}` +
+    `?subject=${encodeURIComponent('TradeLink FX Booking — ' + d.session)}` +
+    `&body=${encodeURIComponent(body)}`
+  );
+}
+
+
+/* ------------------------------------------------------------------
+   SUBMIT BOOKING (EmailJS with mailto fallback)
+   ------------------------------------------------------------------ */
+function submitBooking() {
+  const d = getFormData();
+  if (!validate(d)) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Sending…';
+  btn.disabled = true;
+
+  /* If EmailJS is not yet configured, fall back to mailto immediately */
+  if (EMAILJS_PUBLIC_KEY === 'YOUR_EMAILJS_PUBLIC_KEY') {
+    mailtoFallback(d);
+    document.getElementById('errMsg').style.display = 'block';
+    showSuccess(d);
+    btn.textContent = 'Confirm Booking via Email';
+    btn.disabled = false;
+    return;
+  }
+
+  /* Load EmailJS SDK dynamically, then send */
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+
+  script.onload = () => {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_name:   'TradeLink FX Team',
+      from_name:  d.name,
+      from_email: d.email,
+      phone:      d.phone,
+      session:    d.session,
+      date:       d.date,
+      level:      d.level || 'Not specified',
+      notes:      d.notes || 'None',
+      reply_to:   d.email,
+    })
+    .then(() => {
+      showSuccess(d);
+    })
+    .catch(() => {
+      mailtoFallback(d);
+      document.getElementById('errMsg').style.display = 'block';
+      showSuccess(d);
+    })
+    .finally(() => {
+      btn.textContent = 'Confirm Booking via Email';
+      btn.disabled = false;
+    });
+  };
+
+  script.onerror = () => {
+    mailtoFallback(d);
+    document.getElementById('errMsg').style.display = 'block';
+    showSuccess(d);
+    btn.textContent = 'Confirm Booking via Email';
+    btn.disabled = false;
+  };
+
+  document.body.appendChild(script);
+}
+
+
+/* ------------------------------------------------------------------
+   SEND TO WHATSAPP
+   Pre-fills a WhatsApp message with the booking details
+   ------------------------------------------------------------------ */
+function sendToWhatsApp() {
+  const d = getFormData();
+
+  let msg = "Hi TradeLink FX! I'd like to book a trading session.\n\n";
+  if (d.name)    msg += `Name: ${d.name}\n`;
+  if (d.session) msg += `Session: ${d.session}\n`;
+  if (d.date)    msg += `Date: ${d.date}\n`;
+  if (d.level)   msg += `Level: ${d.level}\n`;
+  if (d.notes)   msg += `Notes: ${d.notes}\n`;
+
+  if (!d.name && !d.session) {
+    msg = "Hi TradeLink FX! I'd like to know more about your trading sessions.";
+  }
+
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+
+/* ------------------------------------------------------------------
+   SCROLL REVEAL ANIMATION
+   ------------------------------------------------------------------ */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('revealed');
+  });
+}, { threshold: 0.10 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+</script>
+
+</body>
+</html>
